@@ -9,6 +9,12 @@ Unreleased section should follow [Release Toolkit](https://github.com/newrelic/r
 
 ## Unreleased
 
+### security
+- Fixed a SQL injection in query performance monitoring: query text read from `pg_stat_activity` or `pg_stat_monitor` is now validated as a single statement before `EXPLAIN` is run, so statements stacked after the first no longer execute as the monitoring role.
+
+### bugfix
+- Database, schema, table and index names are now escaped when building metric queries. Names containing a single quote or backslash no longer break collection of metrics for that database.
+
 ## v2.34.0 - 2026-12-11
 
 ### 🛡️ Security notices
