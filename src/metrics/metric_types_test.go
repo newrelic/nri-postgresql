@@ -49,7 +49,7 @@ func parseSQLLiteral(s string, backslashEscapesInPlain bool) (value string, cons
 	return "", 0, false
 }
 
-func Test_quoteLiteral(t *testing.T) {
+func Test_QuoteLiteral(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -81,7 +81,7 @@ func Test_quoteLiteral(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			got := quoteLiteral(tt.in)
+			got := QuoteLiteral(tt.in)
 			assert.Equal(t, tt.want, got)
 
 			// Whatever the setting of standard_conforming_strings, the literal must be exactly
@@ -97,7 +97,7 @@ func Test_quoteLiteral(t *testing.T) {
 }
 
 // Randomised round-trip over the characters that matter for literal termination.
-func Test_quoteLiteral_roundTrip(t *testing.T) {
+func Test_QuoteLiteral_roundTrip(t *testing.T) {
 	t.Parallel()
 
 	alphabet := []string{"'", "'", "\\", "\\", ";", " ", ")", "(", "-", "-", "/", "*", "\"", "$", "E", "x", "%", ".", "\n"}
@@ -108,7 +108,7 @@ func Test_quoteLiteral_roundTrip(t *testing.T) {
 			b.WriteString(alphabet[rng.Intn(len(alphabet))])
 		}
 		in := b.String()
-		lit := quoteLiteral(in)
+		lit := QuoteLiteral(in)
 		for _, scsOff := range []bool{false, true} {
 			val, n, ok := parseSQLLiteral(lit, scsOff)
 			if !ok || n != len(lit) || val != in {

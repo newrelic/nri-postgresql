@@ -60,7 +60,7 @@ func singleStatement(text string) (string, error) {
 			}
 			if start < 0 {
 				start = i
-				if !hasAllowedKeyword(text[i:]) {
+				if !startsWithAllowedKeyword(text[i:]) {
 					return "", errUnsafeExplainQuery
 				}
 			}
@@ -76,6 +76,18 @@ func singleStatement(text string) (string, error) {
 		return "", errUnsafeExplainQuery
 	}
 	return text[start:end], nil
+}
+
+// startsWithAllowedKeyword reports whether s begins, after any opening parentheses and
+// whitespace, with an explainable keyword. Parenthesized selects such as
+// "(SELECT 1) UNION (SELECT 2)" are valid statements. Parentheses never end a statement, so
+// skipping them cannot hide a terminator from the checks in singleStatement.
+func startsWithAllowedKeyword(s string) bool {
+	k := 0
+	for k < len(s) && (s[k] == '(' || s[k] == ' ' || s[k] == '\t' || s[k] == '\n' || s[k] == '\r' || s[k] == '\f' || s[k] == '\v') {
+		k++
+	}
+	return hasAllowedKeyword(s[k:])
 }
 
 func hasAllowedKeyword(s string) bool {
