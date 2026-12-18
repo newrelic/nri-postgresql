@@ -55,6 +55,10 @@ func getIndividualQueryMetrics(conn *performancedbconnection.PGSQLConnection, sl
 		if slowRunningMetric.QueryID == nil {
 			continue
 		}
+		if !commonutils.IsValidQueryID(*slowRunningMetric.QueryID) {
+			log.Warn("Skipping individual query lookup: query ID is not a valid integer")
+			continue
+		}
 		query := fmt.Sprintf(versionSpecificIndividualQuery, *slowRunningMetric.QueryID, cp.Databases, cp.QueryMonitoringResponseTimeThreshold, min(cp.QueryMonitoringCountThreshold, commonutils.MaxIndividualQueryCountThreshold))
 		rows, err := conn.Queryx(query)
 		if err != nil {

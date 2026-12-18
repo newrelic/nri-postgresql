@@ -47,7 +47,11 @@ func processExecutionPlanOfQueries(individualQueriesList []datamodels.Individual
 			log.Error("QueryText, QueryID or Database Name is nil")
 			continue
 		}
-		query := "EXPLAIN (FORMAT JSON) " + *individualQuery.RealQueryText
+		query, validationErr := buildExplainQuery(*individualQuery.RealQueryText)
+		if validationErr != nil {
+			log.Warn("Skipping execution plan for queryId %v: %v", *individualQuery.QueryID, validationErr)
+			continue
+		}
 		rows, err := dbConn.Queryx(query)
 		if err != nil {
 			log.Debug("Error executing query: %v", err)

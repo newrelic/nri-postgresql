@@ -99,3 +99,46 @@ func stringPtr(s string) *string {
 func floatPtr(i float64) *float64 {
 	return &i
 }
+
+func TestGetIndividualQueryMetrics_RejectsNonNumericQueryID(t *testing.T) {
+	for _, badID := range []string{"1; DROP TABLE t", "1 OR 1=1", "abc", "", "1)--"} {
+		t.Run(badID, func(t *testing.T) {
+			conn, mock := connection.CreateMockSQL(t)
+			databaseName := "testdb"
+			text := "SELECT 1"
+			id := badID
+			cp := common_parameters.SetCommonParameters(args.ArgumentList{QueryMonitoringCountThreshold: 10}, uint64(13), databaseName)
+			slow := []datamodels.SlowRunningQueryMetrics{{QueryID: &id, QueryText: &text, DatabaseName: &databaseName}}
+
+			// No ExpectQuery registered: any query reaching the DB makes sqlmock fail.
+			list, models := getIndividualQueryMetrics(conn, slow, cp)
+
+			assert.Empty(t, list)
+			assert.Empty(t, models)
+			assert.NoError(t, mock.ExpectationsWereMet())
+		})
+	}
+}
+
+func TestGetIndividualQueryMetrics_SkipsBadIDButProcessesGoodOnes(t *testing.T) {
+	conn, mock := connection.CreateMockSQL(t)
+	databaseName := "testdb"
+	text := "SELECT 1"
+	bad, good := "1; DROP TABLE t", "-123"
+	a := args.ArgumentList{QueryMonitoringCountThreshold: 10}
+	cp := common_parameters.SetCommonParameters(a, uint64(13), databaseName)
+
+	q := fmt.Sprintf(queries.IndividualQuerySearchV13AndAbove, good, databaseName, a.QueryMonitoringResponseTimeThreshold, a.QueryMonitoringCountThreshold)
+	mock.ExpectQuery(regexp.QuoteMeta(q)).WillReturnRows(sqlmock.NewRows([]string{
+		"newrelic", "query", "queryid", "datname", "planid", "cpu_time_ms", "exec_time_ms",
+	}).AddRow("newrelic_value", "SELECT 1", "queryid1", "testdb", "planid1", 10.0, 20.0))
+
+	slow := []datamodels.SlowRunningQueryMetrics{
+		{QueryID: &bad, QueryText: &text, DatabaseName: &databaseName},
+		{QueryID: &good, QueryText: &text, DatabaseName: &databaseName},
+	}
+	_, models := getIndividualQueryMetrics(conn, slow, cp)
+
+	assert.Len(t, models, 1)
+	assert.NoError(t, mock.ExpectationsWereMet())
+}
