@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/blang/semver/v4 v4.0.0
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/lib/pq v1.12.3
 	github.com/newrelic/infra-integrations-sdk/v3 v3.9.1
