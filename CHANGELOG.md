@@ -9,11 +9,16 @@ Unreleased section should follow [Release Toolkit](https://github.com/newrelic/r
 
 ## Unreleased
 
-### security
+## v2.35.0 - 2026-12-21
+
+### 🛡️ Security notices
 - Fixed a SQL injection in query performance monitoring: query text read from `pg_stat_activity` or `pg_stat_monitor` is now validated as a single statement before `EXPLAIN` is run, so statements stacked after the first no longer execute as the monitoring role.
 
-### bugfix
+### 🐞 Bug fixes
 - Database, schema, table and index names are now escaped when building metric queries. Names containing a single quote or backslash no longer break collection of metrics for that database.
+
+### ⛓️ Dependencies
+- Updated github.com/go-viper/mapstructure/v2 to v2.6.0 - [Changelog 🔗](https://github.com/go-viper/mapstructure/releases/tag/v2.6.0)
 
 ## v2.34.0 - 2026-12-11
 
